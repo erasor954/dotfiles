@@ -47,3 +47,11 @@ vim.keymap.set("n", "Q", "<nop>")
 
 vim.keymap.set("n", "<leader>sr", ":%s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>")
 vim.keymap.set("n", "<leader>x", "<cmd>!chmod +x %<CR>", { silent = true })
+
+vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+vim.keymap.set("n", "<leader>fn", function()
+	local filename = vim.fn.input("New file path: ")
+	if filename ~= "" then
+		vim.cmd("edit " .. filename)
+	end
+end, { desc = "Create New File" })

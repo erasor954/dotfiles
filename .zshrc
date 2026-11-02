@@ -17,3 +17,4 @@ if [ -d ~/.zshrc.d ]; then
         fi
     done
 fi
+export DSYMUTIL_CACHE_DIR="$HOME/Library/Caches/dSYMs"
