@@ -1,3 +1,5 @@
+bell-features = no-audio,no-system,no-attention,no-title,no-border
+
 # font
 font-size = 16
 cursor-style = block
