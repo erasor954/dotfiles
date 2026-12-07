@@ -1,7 +1,7 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
-	build = ":TSUpdate", 
-	event = { "BufReadPost", "BufNewFile" }, 
+	build = ":TSUpdate",
+	event = { "BufReadPost", "BufNewFile" },
 	config = function()
 		require("nvim-treesitter").install({
 			"lua",
@@ -11,8 +11,9 @@ return {
 			"css",
 			"java",
 			"bash",
-            "c",
-            "cpp",
+			"c",
+			"cpp",
+			"rust",
 		})
 
 		vim.treesitter.language.register("bash", "zsh")

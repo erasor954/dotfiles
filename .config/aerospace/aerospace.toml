@@ -58,7 +58,7 @@ on-mode-changed = []
 
 [exec.env-vars]
 # Define your apps here so you only have to change them in one place
-    MY_TERM = 'ghostty'
+    MY_TERM = 'wezterm'
     MY_BROWSER = 'Safari'
 
 # Possible values: (qwerty|dvorak|colemak)

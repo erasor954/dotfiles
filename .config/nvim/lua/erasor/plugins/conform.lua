@@ -15,6 +15,7 @@ return {
 			javascript = { "prettier" },
 			typescript = { "prettier" },
 			svelte = { "prettier" },
+			rust = { "rustfmt" },
 		},
 		formatters = {
 			["clang-format"] = {

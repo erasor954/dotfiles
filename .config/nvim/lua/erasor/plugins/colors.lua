@@ -70,7 +70,7 @@ return {
 		lazy = true,
 		name = "rose-pine",
 		opts = {
-			disable_background = true,
+			-- disable_background = true,
 			styles = {
 				italic = false,
 			},
@@ -79,16 +79,16 @@ return {
 
 	{
 		"olimorris/onedarkpro.nvim",
-		lazy = true,
+		lazy = false,
+		priority = 1000,
 		config = true,
 	},
 
 	{
 		"catppuccin/nvim",
+		name = "catppucin",
 		lazy = true,
-		name = "catppuccin",
 		opts = {
-			flavour = "mocha",
 			transparent_background = true,
 			integrations = { telescope = true, treesitter = true },
 		},
@@ -96,6 +96,7 @@ return {
 
 	{
 		"rebelot/kanagawa.nvim",
+		lazy = false,
 		priority = 1000,
 		config = function()
 			require("kanagawa").setup({
@@ -126,7 +127,44 @@ return {
 					}
 				end,
 			})
-			vim.cmd("colorscheme kanagawa-dragon")
+			local theme_file = vim.fn.expand("~/.local/state/wezterm_theme_mode")
+			local function sync_theme()
+				local f = io.open(theme_file, "r")
+				if not f then
+					vim.o.background = "dark"
+					vim.cmd.colorscheme("kanagawa-dragon")
+					return
+				end
+
+				local mode = f:read("*a"):gsub("%s+", "")
+				f:close()
+
+				if mode == "light" then
+					vim.o.background = "light"
+					vim.cmd.colorscheme("onelight")
+				else
+					vim.o.background = "dark"
+					vim.cmd.colorscheme("kanagawa-dragon")
+				end
+			end
+			sync_theme()
+			local w = vim.uv.new_fs_event()
+			local function watch_theme_file()
+				if not w or not vim.uv.fs_stat(theme_file) then
+					return
+				end
+				w:start(theme_file, {}, function(err)
+					if err then
+						return
+					end
+					vim.schedule(function()
+						sync_theme()
+						w:stop()
+						watch_theme_file()
+					end)
+				end)
+			end
+			watch_theme_file()
 		end,
 	},
 

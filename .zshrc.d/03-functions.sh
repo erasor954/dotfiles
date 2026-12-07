@@ -1,5 +1,13 @@
 # 03-functions.sh: Shell Functions
 
+function bundle_id() {
+    if [[ -z "$1" ]]; then
+        echo "No app provided. Usage: bundle_id <APPNAME>"
+        return 1
+    fi
+    osascript -e "id of app \"$*\""
+}
+
 function y() {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
     command yazi "$@" --cwd-file="$tmp"

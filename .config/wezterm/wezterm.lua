@@ -60,11 +60,43 @@ end)
 ---------------------------------------------------------------
 --- Custom Tab Bar Formatting
 ---------------------------------------------------------------
+
+local darktheme = "Kanagawa Dragon (Gogh)"
+local lighttheme = "zenwritten_light"
+local home = wezterm.home_dir or os.getenv("HOME")
+local state_dir = home .. "/.local/state"
+local theme_state_file = state_dir .. "/wezterm_theme_mode"
+
+local function write_theme_mode(mode)
+	wezterm.run_child_process({ "mkdir", "-p", state_dir })
+	local f, err = io.open(theme_state_file, "w")
+	if not f then
+		wezterm.log_error("Failed to write theme mode to " .. theme_state_file .. ": " .. tostring(err))
+		return
+	end
+	f:write(mode .. "\n")
+	f:flush()
+	f:close()
+	wezterm.log_info("Wrote theme mode: " .. mode .. " to " .. theme_state_file)
+end
+
+wezterm.on("gui-startup", function(cmd)
+	write_theme_mode("dark")
+	local tab, pane, window = wezterm.mux.spawn_window(cmd or {})
+end)
+
+local schemes = wezterm.color.get_builtin_schemes()
 wezterm.on("format-tab-title", function(tab, tabs, panes, _config, hover, max_width)
+	local active_scheme_name = _config.color_scheme or darktheme
+	local theme_colors = schemes[active_scheme_name] or {}
+
+	local bg = theme_colors.background or "#181616"
+	local fg = theme_colors.foreground or "#DCD7BA"
+	local muted = "#727169"
+
 	local index = tab.tab_index + 1
 	local process_name = tab.active_pane.foreground_process_name
 
-	-- Extract just the executable name (e.g., 'zsh' instead of '/bin/zsh')
 	if process_name and #process_name > 0 then
 		process_name = process_name:match("([^/\\]+)$")
 	else
@@ -76,12 +108,14 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, _config, hover, max_wi
 
 	if tab.is_active then
 		return {
-			-- { Foreground = { Color = "#DCD7BA" } }, -- Kanagawa Dragon text color
+			{ Background = { Color = fg } },
+			{ Foreground = { Color = bg } },
 			{ Text = " " .. active_title .. " " },
 		}
 	else
 		return {
-			-- { Foreground = { Color = "#727169" } }, -- Muted Kanagawa gray
+			{ Background = { Color = bg } },
+			{ Foreground = { Color = muted } },
 			{ Text = " " .. title .. " " },
 		}
 	end
@@ -140,6 +174,7 @@ config.window_close_confirmation = "NeverPrompt"
 config.window_frame = {}
 config.inactive_pane_hsb = { saturation = 1, brightness = 1 }
 config.window_decorations = "RESIZE"
+-- config.window_decorations = "RESIZE|MACOS_FORCE_SQUARE_CORNERS"
 
 ---------------------------------------------------------------
 --- Fonts
@@ -165,12 +200,12 @@ config.freetype_render_target = "Normal"
 ---------------------------------------------------------------
 --- Keybindings
 ---------------------------------------------------------------
-config.disable_default_key_bindings = true
+-- config.disable_default_key_bindings = true
 config.leader = { key = "Space", mods = mod.HYPER }
 
 local keys = {
 	-- Misc/Useful
-	{ key = "#", mods = mod.HYPER, action = act.EmitEvent("toggle-theme") },
+	{ key = "t", mods = "LEADER", action = act.EmitEvent("toggle-theme") },
 	{ key = "x", mods = "LEADER", action = act.ActivateCopyMode },
 	{ key = "F2", mods = "NONE", action = act.ActivateCommandPalette },
 	{ key = "F3", mods = "NONE", action = act.ShowLauncher },
@@ -202,7 +237,11 @@ local keys = {
 	-- Cursor movement
 	{ key = "LeftArrow", mods = mod.SUPER, action = act.SendString("\u{1b}OH") },
 	{ key = "RightArrow", mods = mod.SUPER, action = act.SendString("\u{1b}OF") },
+	{ key = "LeftArrow", mods = "ALT", action = act.SendString("\u{1b}b") },
+	{ key = "RightArrow", mods = "ALT", action = act.SendString("\u{1b}f") },
+
 	{ key = "Backspace", mods = mod.SUPER, action = act.SendString("\u{15}") },
+	{ key = "Backspace", mods = "ALT", action = act.SendKey({ key = "w", mods = "CTRL" }) },
 
 	-- Copy/Paste (Standard Mac CMD+C / CMD+V)
 	{ key = "c", mods = "CMD", action = act.CopyTo("Clipboard") },
@@ -214,7 +253,7 @@ local keys = {
 
 	-- Tabs: spawn+close
 	{ key = "t", mods = mod.SUPER, action = act.SpawnTab("DefaultDomain") },
-	{ key = "w", mods = mod.SUPER_REV, action = act.CloseCurrentPane({ confirm = false }) },
+	{ key = "w", mods = mod.SUPER, action = act.CloseCurrentPane({ confirm = false }) },
 
 	-- Tabs: navigation
 	{ key = "[", mods = mod.SUPER, action = act.ActivateTabRelative(-1) },
@@ -264,6 +303,8 @@ local keys = {
 	-- Panes: split
 	{ key = "h", mods = "LEADER", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
 	{ key = "v", mods = "LEADER", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	{ key = "d", mods = mod.SUPER_REV, action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
+	{ key = "d", mods = mod.SUPER, action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 
 	-- Panes: zoom+close pane
 	{ key = "Enter", mods = mod.SUPER, action = act.TogglePaneZoomState },
@@ -281,7 +322,7 @@ local keys = {
 
 	-- Panes: scroll
 	{ key = "u", mods = mod.SUPER, action = act.ScrollByLine(-5) },
-	{ key = "d", mods = mod.SUPER, action = act.ScrollByLine(5) },
+	-- { key = "d", mods = mod.SUPER, action = act.ScrollByLine(5) },
 	{ key = "PageUp", mods = "NONE", action = act.ScrollByPage(-0.75) },
 	{ key = "PageDown", mods = "NONE", action = act.ScrollByPage(0.75) },
 
@@ -338,39 +379,36 @@ config.mouse_bindings = {
 ---------------------------------------------------------------
 --- Theme & Tab Bar Setup
 ---------------------------------------------------------------
-local theme_name = "Kanagawa Dragon (Gogh)"
-config.color_scheme = theme_name
-
--- Fetch the built-in color schemes natively on nightly
-local schemes = wezterm.color.get_builtin_schemes()
-local theme_colors = schemes[theme_name]
-
-if theme_colors then
-	config.colors = {
+---------------------------------------------------------------
+--- Theme & Tab Bar Setup
+---------------------------------------------------------------
+local function get_tab_bar_bg(scheme_name)
+	local theme_colors = schemes[scheme_name]
+	if not theme_colors then
+		return nil
+	end
+	return {
 		tab_bar = {
 			background = theme_colors.background,
-			active_tab = {
-				bg_color = theme_colors.selection_bg or "#f3f3f3",
-				fg_color = theme_colors.background,
-			},
-			inactive_tab = {
-				bg_color = theme_colors.background,
-				fg_color = "#727169",
-			},
-			inactive_tab_hover = {
-				bg_color = theme_colors.selection_bg or "#223249",
-				fg_color = theme_colors.foreground,
-			},
-			new_tab = {
-				bg_color = theme_colors.background,
-				fg_color = theme_colors.foreground,
-			},
-			new_tab_hover = {
-				bg_color = theme_colors.selection_bg or "#223249",
-				fg_color = theme_colors.foreground,
-			},
 		},
 	}
 end
+
+-- Always start in dark theme
+config.color_scheme = darktheme
+config.colors = get_tab_bar_bg(darktheme)
+
+wezterm.on("toggle-theme", function(window, pane)
+	local overrides = window:get_config_overrides() or {}
+	if overrides.color_scheme == lighttheme then
+		overrides.color_scheme = darktheme
+		write_theme_mode("dark")
+	else
+		overrides.color_scheme = lighttheme
+		write_theme_mode("light")
+	end
+	overrides.colors = get_tab_bar_bg(overrides.color_scheme)
+	window:set_config_overrides(overrides)
+end)
 
 return config

@@ -15,8 +15,6 @@ return {
 					"ts_ls",
 					"html",
 					"cssls",
-					"biome",
-					"texlab",
 					"bashls",
 					"clangd",
 				},
@@ -24,6 +22,25 @@ return {
 			})
 
 			local capabilities = require("blink.cmp").get_lsp_capabilities()
+
+			vim.lsp.config("rust_analyzer", {
+				capabilities = capabilities,
+				root_dir = function(bufnr, on_dir)
+					local root = vim.fs.root(bufnr, { "Cargo.toml", "rust-project.json", ".git" })
+					on_dir(root or vim.fn.getcwd())
+				end,
+				settings = {
+					["rust-analyzer"] = {
+						cargo = {
+							allFeatures = true,
+						},
+						check = {
+							command = "clippy",
+						},
+					},
+				},
+			})
+			vim.lsp.enable("rust_analyzer")
 
 			vim.lsp.config("clangd", {
 				capabilities = capabilities,
@@ -72,12 +89,6 @@ return {
 				end,
 			})
 			vim.lsp.enable("html")
-
-			vim.lsp.config("svelte", { capabilities = capabilities })
-			vim.lsp.enable("svelte")
-
-			vim.lsp.config("tailwindcss", { capabilities = capabilities })
-			vim.lsp.enable("tailwindcss")
 
 			vim.lsp.config("cssls", { capabilities = capabilities })
 			vim.lsp.enable("cssls")
