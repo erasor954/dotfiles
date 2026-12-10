@@ -1,8 +1,11 @@
-return {
-	"stevearc/conform.nvim",
-	event = { "BufWritePre" },
-	cmd = { "ConformInfo" },
-	opts = {
+local loaded = false
+local function ensure_conform()
+	if loaded then
+		return
+	end
+	loaded = true
+
+	require("conform").setup({
 		formatters_by_ft = {
 			lua = { "stylua" },
 			java = { "clang-format" },
@@ -38,5 +41,15 @@ return {
 			timeout_ms = 500,
 			lsp_format = "fallback",
 		},
-	},
-}
+	})
+end
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+	once = true,
+	callback = ensure_conform,
+})
+
+vim.api.nvim_create_user_command("ConformInfo", function()
+	ensure_conform()
+	vim.cmd("ConformInfo")
+end, {})

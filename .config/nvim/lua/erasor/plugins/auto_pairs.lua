@@ -1,14 +1,9 @@
-return {
-	{
-		"windwp/nvim-autopairs",
-		event = "InsertEnter",
-		opts = {
+vim.api.nvim_create_autocmd("InsertEnter", {
+	once = true,
+	callback = function()
+		require("nvim-autopairs").setup({
 			check_ts = true,
-		},
-	},
-	{
-		"windwp/nvim-ts-autotag",
-		event = "InsertEnter",
-		config = true,
-	},
-}
+		})
+		require("nvim-ts-autotag").setup()
+	end,
+})
