@@ -1,6 +1,7 @@
 # 01-env.sh: Environment Variables
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
 export PATH="$PATH:$HOME/.cargo/bin"
+export PATH="$HOME/.config/emacs/bin:$PATH"
 
 export PS1="%n@%m:%~\$ "
 export MANPAGER="nvim +Man!"

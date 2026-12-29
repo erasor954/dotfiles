@@ -12,12 +12,12 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.pack.add({
-	"https://github.com/nvim-lua/plenary.nvim",
+	--"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/nvim-tree/nvim-web-devicons",
 
 	"https://github.com/nvim-lualine/lualine.nvim",
 	"https://github.com/ibhagwan/fzf-lua",
-	{ src = "https://github.com/ThePrimeagen/harpoon", version = "harpoon2" },
+	--{ src = "https://github.com/ThePrimeagen/harpoon", version = "harpoon2" },
 
 	"https://github.com/rebelot/kanagawa.nvim",
 	"https://github.com/olimorris/onedarkpro.nvim",
@@ -52,7 +52,7 @@ require("erasor.plugins.lualine")
 require("erasor.plugins.treesitter")
 require("erasor.plugins.auto_pairs")
 require("erasor.plugins.fzf")
-require("erasor.plugins.harpoon")
+--require("erasor.plugins.harpoon")
 require("erasor.plugins.completion")
 require("erasor.plugins.lsp")
 require("erasor.plugins.mason-tools")

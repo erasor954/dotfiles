@@ -299,6 +299,7 @@ local keys = {
 	-- Fonts
 	{ key = "=", mods = mod.SUPER, action = act.IncreaseFontSize },
 	{ key = "-", mods = mod.SUPER, action = act.DecreaseFontSize },
+	{ key = "0", mods = mod.SUPER, action = act.ResetFontSize },
 
 	-- Panes: split
 	{ key = "h", mods = "LEADER", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },

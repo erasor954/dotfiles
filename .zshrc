@@ -17,8 +17,8 @@ fi
 # export DSYMUTIL_CACHE_DIR="$HOME/Library/Caches/dSYMs"
 
 # nub node shim
-export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/nub/node-shim:$PATH"
+# export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/nub/node-shim:$PATH"
 
 # nub shims
-export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/nub/shims:$PATH"
+# export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/nub/shims:$PATH"
 export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
